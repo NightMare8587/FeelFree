@@ -4,8 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../login/leaf_frame.dart';
-import '../login/phone_field.dart';
-import '../login/send_otp_button.dart';
+import '../login/login_panel.dart';
 import '../theme/colors.dart';
 
 const _appName = 'FeelFree';
@@ -188,43 +187,11 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                   ),
                 ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: 148 * k,
-                  child: Opacity(
-                    opacity: loginName,
-                    child: Text(
-                      _appName,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: 'Borel',
-                        fontSize: 42,
-                        color: AppColors.forest,
-                        letterSpacing: .02 * 42,
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: 40,
-                  right: 40,
-                  top: 222 * k,
-                  child: IgnorePointer(
-                    ignoring: fieldIn < 1,
-                    child: Opacity(opacity: fieldIn, child: const PhoneField()),
-                  ),
-                ),
-                Positioned(
-                  left: 40,
-                  right: 40,
-                  top: 222 * k + 44 + 14,
-                  child: IgnorePointer(
-                    ignoring: buttonIn < 1,
-                    child: Opacity(
-                      opacity: buttonIn,
-                      child: const SendOtpButton(),
-                    ),
+                Positioned.fill(
+                  child: LoginPanel(
+                    nameOpacity: loginName,
+                    fieldOpacity: fieldIn,
+                    buttonOpacity: buttonIn,
                   ),
                 ),
               ],

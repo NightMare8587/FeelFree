@@ -6,23 +6,25 @@ import '../theme/colors.dart';
 
 /// Country picker (about one third) beside the phone number (about two thirds).
 /// Fixed, small sizes on purpose: the screen should feel calm.
-class PhoneField extends StatefulWidget {
-  const PhoneField({super.key, this.onChanged});
+class PhoneField extends StatelessWidget {
+  const PhoneField({
+    super.key,
+    required this.controller,
+    required this.country,
+    required this.onCountryChanged,
+    this.onChanged,
+  });
 
+  final TextEditingController controller;
+  final Country country;
+  final ValueChanged<Country> onCountryChanged;
   final ValueChanged<String>? onChanged;
 
-  @override
-  State<PhoneField> createState() => _PhoneFieldState();
-}
-
-class _PhoneFieldState extends State<PhoneField> {
-  Country _country = Country.parse('IN');
-
-  void _pickCountry() {
+  void _pickCountry(BuildContext context) {
     showCountryPicker(
       context: context,
       showPhoneCode: true,
-      onSelect: (c) => setState(() => _country = c),
+      onSelect: onCountryChanged,
       countryListTheme: CountryListThemeData(
         backgroundColor: AppColors.base,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -63,7 +65,7 @@ class _PhoneFieldState extends State<PhoneField> {
     final line = AppColors.forest.withValues(alpha: .2);
 
     return Container(
-      height: 44,
+      height: 46,
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: .55),
         borderRadius: BorderRadius.circular(12),
@@ -75,7 +77,7 @@ class _PhoneFieldState extends State<PhoneField> {
           Expanded(
             flex: 1,
             child: InkWell(
-              onTap: _pickCountry,
+              onTap: () => _pickCountry(context),
               child: Container(
                 decoration: BoxDecoration(
                   border: Border(right: BorderSide(color: line)),
@@ -86,10 +88,10 @@ class _PhoneFieldState extends State<PhoneField> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(_country.flagEmoji, style: TextStyle(fontSize: 15)),
+                      Text(country.flagEmoji, style: TextStyle(fontSize: 15)),
                       const SizedBox(width: 4),
                       Text(
-                        '+${_country.phoneCode}',
+                        '+${country.phoneCode}',
                         style: TextStyle(fontSize: 15, color: AppColors.forest),
                       ),
                       Icon(
@@ -106,7 +108,8 @@ class _PhoneFieldState extends State<PhoneField> {
           Expanded(
             flex: 2,
             child: TextField(
-              onChanged: widget.onChanged,
+              controller: controller,
+              onChanged: onChanged,
               keyboardType: TextInputType.phone,
               textInputAction: TextInputAction.done,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
