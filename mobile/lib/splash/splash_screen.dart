@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../auth/auth_outcome.dart';
+import '../auth/session.dart';
 import '../login/leaf_frame.dart';
 import '../login/login_panel.dart';
 import '../theme/colors.dart';
@@ -28,7 +29,11 @@ const _buttonStart = 10.9, _buttonEnd = 12.1;
 const _frameWidth = 260.0;
 
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+  const SplashScreen({super.key, this.signedInAs});
+
+  /// Null for a logged-out user. Everyone sees the same splash; what comes
+  /// after it depends on this.
+  final AuthOutcome? signedInAs;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -47,7 +52,12 @@ class _SplashScreenState extends State<SplashScreen>
     duration: const Duration(milliseconds: 1600),
   );
 
+  /// A returning user whose onboarding is unfinished skips the login.
+  /// (Onboarding complete has no screen yet, so it still shows the login.)
+  bool get _skipsLogin => widget.signedInAs == AuthOutcome.onboardingIncomplete;
+
   void _onVerified(AuthOutcome outcome) {
+    Session.save(outcome);
     // Only the incomplete-onboarding screen exists so far.
     if (outcome == AuthOutcome.onboardingIncomplete) _stage.forward();
   }
@@ -132,23 +142,33 @@ class _SplashScreenState extends State<SplashScreen>
             final onboardLeft = (size.width - treeSize * onboardScale) / 2;
             final onboardTop = size.height * .30 - treeSize * onboardScale / 2;
 
-            final treeLeft = lerpDouble(
-              lerpDouble(treeCenterLeft, treeSettledLeft, settle)!,
-              onboardLeft,
-              stage,
-            )!;
-            final treeTop = lerpDouble(
-              lerpDouble(treeCenterTop, treeSettledTop, settle)!,
-              onboardTop,
-              stage,
-            )!;
-            final treeScale = lerpDouble(
-              lerpDouble(1, settledScale, settle)!,
-              onboardScale,
-              stage,
-            )!;
-            final treeOpacity =
-                rise * lerpDouble(lerpDouble(1, .6, settle)!, 1, stage)!;
+            // Logged out: centre -> top right (login) -> centre-top (after verify).
+            // Returning, onboarding incomplete: centre -> centre-top, directly.
+            final double treeLeft, treeTop, treeScale, treeOpacity;
+            if (_skipsLogin) {
+              treeLeft = lerpDouble(treeCenterLeft, onboardLeft, settle)!;
+              treeTop = lerpDouble(treeCenterTop, onboardTop, settle)!;
+              treeScale = lerpDouble(1, onboardScale, settle)!;
+              treeOpacity = rise;
+            } else {
+              treeLeft = lerpDouble(
+                lerpDouble(treeCenterLeft, treeSettledLeft, settle)!,
+                onboardLeft,
+                stage,
+              )!;
+              treeTop = lerpDouble(
+                lerpDouble(treeCenterTop, treeSettledTop, settle)!,
+                onboardTop,
+                stage,
+              )!;
+              treeScale = lerpDouble(
+                lerpDouble(1, settledScale, settle)!,
+                onboardScale,
+                stage,
+              )!;
+              treeOpacity =
+                  rise * lerpDouble(lerpDouble(1, .6, settle)!, 1, stage)!;
+            }
 
             final subCenterTop = groupTop + 165 * k;
             final subSettledTop =
@@ -160,7 +180,10 @@ class _SplashScreenState extends State<SplashScreen>
             return Stack(
               children: [
                 Positioned.fill(
-                  child: Opacity(opacity: loginName, child: const LeafFrame()),
+                  child: Opacity(
+                    opacity: _skipsLogin ? settle : loginName,
+                    child: const LeafFrame(),
+                  ),
                 ),
                 Positioned(
                   left: treeLeft,
@@ -219,20 +242,21 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                   ),
                 ),
-                Positioned.fill(
-                  child: IgnorePointer(
-                    ignoring: _stage.value > 0,
-                    child: Opacity(
-                      opacity: 1 - loginOut,
-                      child: LoginPanel(
-                        nameOpacity: loginName,
-                        fieldOpacity: fieldIn,
-                        buttonOpacity: buttonIn,
-                        onVerified: _onVerified,
+                if (!_skipsLogin)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      ignoring: _stage.value > 0,
+                      child: Opacity(
+                        opacity: 1 - loginOut,
+                        child: LoginPanel(
+                          nameOpacity: loginName,
+                          fieldOpacity: fieldIn,
+                          buttonOpacity: buttonIn,
+                          onVerified: _onVerified,
+                        ),
                       ),
                     ),
                   ),
-                ),
               ],
             );
           },

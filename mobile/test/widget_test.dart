@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:feelfree/auth/auth_outcome.dart';
 import 'package:feelfree/login/login_panel.dart';
 import 'package:feelfree/login/otp_field.dart';
 import 'package:feelfree/login/primary_button.dart';
@@ -81,6 +82,18 @@ void main() {
     );
     expect(fade.opacity, 0);
     // The subtitle and the leaves stay.
+    expect(find.text('It all starts with a calm mind.'), findsOneWidget);
+  });
+
+  testWidgets('returning user with onboarding incomplete skips the login', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const FeelFreeApp(signedInAs: AuthOutcome.onboardingIncomplete),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 13));
+    expect(find.byType(LoginPanel), findsNothing);
     expect(find.text('It all starts with a calm mind.'), findsOneWidget);
   });
 }

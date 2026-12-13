@@ -3,18 +3,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
 
+import 'auth/auth_outcome.dart';
+import 'auth/session.dart';
 import 'splash/splash_screen.dart';
 import 'theme/colors.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
-  runApp(const FeelFreeApp());
+  runApp(FeelFreeApp(signedInAs: await Session.load()));
 }
 
 class FeelFreeApp extends StatelessWidget {
-  const FeelFreeApp({super.key});
+  const FeelFreeApp({super.key, this.signedInAs});
+
+  /// Null for a logged-out user.
+  final AuthOutcome? signedInAs;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +40,7 @@ class FeelFreeApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: const [Locale('en')],
-      home: const SplashScreen(),
+      home: SplashScreen(signedInAs: signedInAs),
     );
   }
 }
