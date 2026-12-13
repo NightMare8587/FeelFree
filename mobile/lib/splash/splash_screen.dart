@@ -3,6 +3,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../auth/auth_outcome.dart';
 import '../login/leaf_frame.dart';
 import '../login/login_panel.dart';
 import '../theme/colors.dart';
@@ -34,14 +35,26 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _clock = AnimationController(
     vsync: this,
     duration: Duration(milliseconds: (_total * 1000).round()),
   )..forward();
 
+  /// 0 while on the login screen, 1 once the server has accepted the OTP.
+  late final AnimationController _stage = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  );
+
+  void _onVerified(AuthOutcome outcome) {
+    // Only the incomplete-onboarding screen exists so far.
+    if (outcome == AuthOutcome.onboardingIncomplete) _stage.forward();
+  }
+
   @override
   void dispose() {
+    _stage.dispose();
     _clock.dispose();
     super.dispose();
   }
@@ -66,7 +79,7 @@ class _SplashScreenState extends State<SplashScreen>
         behavior: HitTestBehavior.translucent,
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
         child: AnimatedBuilder(
-          animation: _clock,
+          animation: Listenable.merge([_clock, _stage]),
           builder: (context, _) {
             final rise = _phase(
               _riseStart,
@@ -97,6 +110,11 @@ class _SplashScreenState extends State<SplashScreen>
             final fieldIn = _phase(_fieldStart, _fieldEnd, Curves.easeInOut);
             final buttonIn = _phase(_buttonStart, _buttonEnd, Curves.easeInOut);
 
+            final stage = const Cubic(.45, 0, .2, 1).transform(_stage.value);
+            final loginOut = Curves.easeInOut.transform(
+              (_stage.value / .5).clamp(0.0, 1.0),
+            );
+
             // Centered group: tree, name, subtitle.
             final groupTop = (size.height - 181 * k) / 2;
             final treeSize = 110 * k;
@@ -109,14 +127,28 @@ class _SplashScreenState extends State<SplashScreen>
                 size.width - 24 * k - treeSize * settledScale;
             final treeSettledTop = media.padding.top + 6;
 
+            // Onboarding: centred, 30% down the screen, a little bigger.
+            const onboardScale = .5;
+            final onboardLeft = (size.width - treeSize * onboardScale) / 2;
+            final onboardTop = size.height * .30 - treeSize * onboardScale / 2;
+
             final treeLeft = lerpDouble(
-              treeCenterLeft,
-              treeSettledLeft,
-              settle,
+              lerpDouble(treeCenterLeft, treeSettledLeft, settle)!,
+              onboardLeft,
+              stage,
             )!;
-            final treeTop = lerpDouble(treeCenterTop, treeSettledTop, settle)!;
-            final treeScale = lerpDouble(1, settledScale, settle)!;
-            final treeOpacity = rise * lerpDouble(1, .6, settle)!;
+            final treeTop = lerpDouble(
+              lerpDouble(treeCenterTop, treeSettledTop, settle)!,
+              onboardTop,
+              stage,
+            )!;
+            final treeScale = lerpDouble(
+              lerpDouble(1, settledScale, settle)!,
+              onboardScale,
+              stage,
+            )!;
+            final treeOpacity =
+                rise * lerpDouble(lerpDouble(1, .6, settle)!, 1, stage)!;
 
             final subCenterTop = groupTop + 165 * k;
             final subSettledTop =
@@ -188,10 +220,17 @@ class _SplashScreenState extends State<SplashScreen>
                   ),
                 ),
                 Positioned.fill(
-                  child: LoginPanel(
-                    nameOpacity: loginName,
-                    fieldOpacity: fieldIn,
-                    buttonOpacity: buttonIn,
+                  child: IgnorePointer(
+                    ignoring: _stage.value > 0,
+                    child: Opacity(
+                      opacity: 1 - loginOut,
+                      child: LoginPanel(
+                        nameOpacity: loginName,
+                        fieldOpacity: fieldIn,
+                        buttonOpacity: buttonIn,
+                        onVerified: _onVerified,
+                      ),
+                    ),
                   ),
                 ),
               ],

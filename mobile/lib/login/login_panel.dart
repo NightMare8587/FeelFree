@@ -1,6 +1,7 @@
 import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 
+import '../auth/auth_outcome.dart';
 import '../theme/colors.dart';
 import 'otp_field.dart';
 import 'phone_field.dart';
@@ -17,9 +18,13 @@ class LoginPanel extends StatefulWidget {
     required this.nameOpacity,
     required this.fieldOpacity,
     required this.buttonOpacity,
+    required this.onVerified,
   });
 
   final double nameOpacity, fieldOpacity, buttonOpacity;
+
+  /// Called when the server accepts the OTP, with what it says happens next.
+  final ValueChanged<AuthOutcome> onVerified;
 
   @override
   State<LoginPanel> createState() => _LoginPanelState();
@@ -65,6 +70,21 @@ class _LoginPanelState extends State<LoginPanel> {
     });
   }
 
+  /// The backend is not wired yet: this stands in for the verify request.
+  /// The server decides the outcome; for now it always says onboarding is incomplete.
+  Future<AuthOutcome> _verifyOtp() async {
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    return AuthOutcome.onboardingIncomplete;
+  }
+
+  Future<void> _verify() async {
+    setState(() => _busy = true);
+    final outcome = await _verifyOtp();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    widget.onVerified(outcome);
+  }
+
   Future<void> _resendOtp() async {
     _otp.clear();
     await _requestOtp();
@@ -81,8 +101,7 @@ class _LoginPanelState extends State<LoginPanel> {
 
     VoidCallback? action;
     if (otpStep) {
-      // Verify OTP: the backend is not wired yet.
-      if (_otp.text.length == otpLength) action = () {};
+      if (_otp.text.length == otpLength && !_busy) action = _verify;
     } else if (_phone.text.isNotEmpty && !_busy) {
       action = _sendOtp;
     }
