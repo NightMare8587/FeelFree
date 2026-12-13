@@ -122,7 +122,7 @@ class _SplashScreenState extends State<SplashScreen>
             final subSettledTop =
                 size.height - media.padding.bottom - 8 - 16 * k;
             final subTop = lerpDouble(subCenterTop, subSettledTop, settle)!;
-            final subSize = lerpDouble(13, 11, settle)! * k;
+            final subSize = lerpDouble(13 * k, 12, settle)!;
             final subOpacity = lerpDouble(.75, .5, settle)! * sub;
 
             return Stack(
@@ -195,34 +195,31 @@ class _SplashScreenState extends State<SplashScreen>
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontFamily: 'Borel',
-                        fontSize: 36 * k,
+                        fontSize: 42,
                         color: AppColors.forest,
-                        letterSpacing: .02 * 36 * k,
+                        letterSpacing: .02 * 42,
                       ),
                     ),
                   ),
                 ),
                 Positioned(
-                  left: 24 * k,
-                  right: 24 * k,
+                  left: 40,
+                  right: 40,
                   top: 222 * k,
                   child: IgnorePointer(
                     ignoring: fieldIn < 1,
-                    child: Opacity(
-                      opacity: fieldIn,
-                      child: PhoneField(k: k),
-                    ),
+                    child: Opacity(opacity: fieldIn, child: const PhoneField()),
                   ),
                 ),
                 Positioned(
-                  left: 24 * k,
-                  right: 24 * k,
-                  top: 282 * k,
+                  left: 40,
+                  right: 40,
+                  top: 222 * k + 44 + 14,
                   child: IgnorePointer(
                     ignoring: buttonIn < 1,
                     child: Opacity(
                       opacity: buttonIn,
-                      child: SendOtpButton(k: k),
+                      child: const SendOtpButton(),
                     ),
                   ),
                 ),

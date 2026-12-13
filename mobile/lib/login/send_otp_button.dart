@@ -4,27 +4,26 @@ import '../theme/colors.dart';
 
 /// The one solid green on the screen: the focal point.
 class SendOtpButton extends StatelessWidget {
-  const SendOtpButton({super.key, required this.k, this.onPressed});
+  const SendOtpButton({super.key, this.onPressed});
 
-  final double k;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.forest,
-      borderRadius: BorderRadius.circular(14 * k),
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14 * k),
+        borderRadius: BorderRadius.circular(12),
         onTap: onPressed ?? () {},
         child: Container(
-          height: 38 * k,
+          height: 40,
           alignment: Alignment.center,
           child: Text(
             'Send OTP',
             style: TextStyle(
-              fontSize: 15 * k,
-              letterSpacing: .02 * 15 * k,
+              fontSize: 15,
+              letterSpacing: .3,
               color: AppColors.base,
             ),
           ),
