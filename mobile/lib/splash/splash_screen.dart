@@ -3,6 +3,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../login/leaf_frame.dart';
 import '../login/phone_field.dart';
 import '../login/send_otp_button.dart';
 import '../theme/colors.dart';
@@ -127,6 +128,9 @@ class _SplashScreenState extends State<SplashScreen>
 
             return Stack(
               children: [
+                Positioned.fill(
+                  child: Opacity(opacity: loginName, child: const LeafFrame()),
+                ),
                 Positioned(
                   left: treeLeft,
                   top: treeTop,
